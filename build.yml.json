@@ -1,0 +1,21 @@
+name: Build iOS
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build unsigned IPA
+        run: |
+          cd "DRUG I.swiftpm"
+          xcodebuild -scheme "DRUG I" -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/*.app Payload/
+          zip -r ../DRUGI.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DRUGI-ipa
+          path: DRUGI.ipa
